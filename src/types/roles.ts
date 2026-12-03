@@ -27,7 +27,10 @@ export type Permission =
   | "packages:manage"
   | "staff:view"
   | "staff:manage"
-  | "audit:view";
+  | "audit:view"
+  | "orders:view"
+  | "orders:manage"
+  | "settings:manage";
 
 export interface AuthenticatedUser {
   id: string;

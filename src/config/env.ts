@@ -15,21 +15,58 @@ export function getPublicSupabaseEnv() {
   };
 }
 
+function assertServerContext(secretName: string): void {
+  if (typeof window !== "undefined") {
+    throw new Error(`${secretName} must never be accessed in the browser.`);
+  }
+}
+
+function readRequiredServerSecret(envKey: string): string {
+  assertServerContext(envKey);
+
+  const value = process.env[envKey]?.trim();
+  if (!value) {
+    throw new Error(`Missing ${envKey} environment variable.`);
+  }
+
+  return value;
+}
+
 /**
  * Server-only environment variables.
  * Never import or invoke from client components.
  */
 export function getServiceRoleKey(): string {
-  if (typeof window !== "undefined") {
-    throw new Error("SUPABASE_SERVICE_ROLE_KEY must never be accessed in the browser.");
-  }
+  return readRequiredServerSecret("SUPABASE_SERVICE_ROLE_KEY");
+}
 
-  const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
-  if (!serviceRoleKey) {
-    throw new Error("Missing SUPABASE_SERVICE_ROLE_KEY environment variable.");
-  }
+/**
+ * Server-only secret used to verify incoming E-commerce webhook signatures.
+ * Validated lazily when webhook processing is invoked.
+ */
+export function getEcommerceWebhookSecret(): string {
+  return readRequiredServerSecret("ECOMMERCE_WEBHOOK_SECRET");
+}
 
-  return serviceRoleKey;
+/**
+ * Non-throwing status check for optional Phase 4 server integration secrets.
+ * Returns booleans only so callers never inspect or leak secret values.
+ */
+export function getServerIntegrationEnvStatus() {
+  assertServerContext("Server integration environment status");
+
+  const hasServiceRoleKey = Boolean(
+    process.env.SUPABASE_SERVICE_ROLE_KEY?.trim()
+  );
+  const hasWebhookSecret = Boolean(
+    process.env.ECOMMERCE_WEBHOOK_SECRET?.trim()
+  );
+
+  return {
+    hasServiceRoleKey,
+    hasWebhookSecret,
+    isWebhookConfigured: hasServiceRoleKey && hasWebhookSecret,
+  };
 }
 
 export function getAppUrl(): string {

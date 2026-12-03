@@ -23,6 +23,9 @@ export const ROLE_PERMISSIONS: Record<UserRole, readonly Permission[]> = {
     "staff:view",
     "staff:manage",
     "audit:view",
+    "orders:view",
+    "orders:manage",
+    "settings:manage",
   ],
   admin: [
     "admin:dashboard",
